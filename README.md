@@ -2,14 +2,12 @@
   <img src="assets/title.png" width="100%" alt="PhysForce">
 </p>
 
-# PhysForce
+# PhysForce: Physics-aware Force Control for Interactive Video World Model
 
-**Physics-aware Force Control for Interactive Video World Model**
-
-[Xuancheng Xu](https://xuxuancheng0208.github.io/)<sup>1,‡</sup> · Xiaofeng Wang<sup>3</sup> · Yue Ma<sup>4</sup> · Zheng Zhu<sup>2,†</sup> · Bing-Kun Bao<sup>5,†</sup>
+[Xuancheng Xu](https://xuxuancheng0208.github.io/)<sup>1</sup> · [Xiaofeng Wang](https://jeffwang987.github.io/)<sup>3</sup> · Yue Ma<sup>4</sup> · [Zheng Zhu](https://www.zhengzhu.net/)<sup>2,†</sup> · [Bing-Kun Bao](https://www.scholat.com/bkbao.en)<sup>5,†</sup>
 
 <sup>1</sup>Nanjing University of Posts and Telecommunications · <sup>2</sup>GigaAI · <sup>3</sup>Tsinghua University · <sup>4</sup>Hong Kong University of Science and Technology · <sup>5</sup>Hefei University of Technology  
-<sup>†</sup> Corresponding authors · <sup>‡</sup> Work done during an internship at GigaAI
+<sup>†</sup> Corresponding authors
 
 <p align="center">
   <a href="https://arxiv.org/abs/2611.27164"><img src="https://img.shields.io/badge/arXiv-2611.27164-B31B1B?logo=arxiv&amp;logoColor=white" alt="Paper on arXiv"></a>
@@ -152,12 +150,10 @@ Stage 2 stops at step 55. To use a trained checkpoint for inference, set `--stag
 ## Citation
 
 ```bibtex
-@misc{xu2026physforce,
-  title         = {PhysForce: Physics-aware Force Control for Interactive Video World Model},
-  author        = {Xuancheng Xu and Xiaofeng Wang and Yue Ma and Zheng Zhu and Bing-Kun Bao},
-  year          = {2026},
-  eprint        = {2611.27164},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV}
+@article{xu2026physforce,
+  title={PhysForce: Physics-aware Force Control for Interactive Video World Model},
+  author={Xu, Xuancheng and Wang, Xiaofeng and Ma, Yue and Zhu, Zheng and Bao, Bing-Kun},
+  journal={arXiv preprint arXiv:2611.27164},
+  year={2026}
 }
 ```
