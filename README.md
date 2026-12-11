@@ -4,7 +4,7 @@
 
 # PhysForce: Physics-aware Force Control for Interactive Video World Model
 
-[Xuancheng Xu](https://xuxuancheng0208.github.io/)<sup>1</sup> · [Xiaofeng Wang](https://jeffwang987.github.io/)<sup>3</sup> · Yue Ma<sup>4</sup> · [Zheng Zhu](https://www.zhengzhu.net/)<sup>2,†</sup> · [Bing-Kun Bao](https://www.scholat.com/bkbao.en)<sup>5,†</sup>
+[Xuancheng Xu](https://xuxuancheng0208.github.io/)<sup>1</sup> · [Xiaofeng Wang](https://jeffwang987.github.io/)<sup>2,3</sup> · Yue Ma<sup>4</sup> · [Zheng Zhu](https://www.zhengzhu.net/)<sup>2,†</sup> · [Bing-Kun Bao](https://www.scholat.com/bkbao.en)<sup>5,†</sup>
 
 <sup>1</sup>Nanjing University of Posts and Telecommunications · <sup>2</sup>GigaAI · <sup>3</sup>Tsinghua University · <sup>4</sup>Hong Kong University of Science and Technology · <sup>5</sup>Hefei University of Technology  
 <sup>†</sup> Corresponding authors
