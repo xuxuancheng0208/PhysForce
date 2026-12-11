@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+logs/
+cache/
+outputs/
+wandb/
+*.safetensors
+*.pt
+*.pth
+*.mp4
+*.npz
+.DS_Store
+._*
+.env
+*.partial

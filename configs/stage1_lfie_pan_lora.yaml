@@ -1,0 +1,86 @@
+project_name: PhysForce-Stage1-LFIE-PAN-LoRA
+output_path: ${PHYSFORCE_OUTPUT_ROOT}/stage1/run-yyyymmddtime
+seed: 42
+max_train_steps: 4600
+num_epochs: 500
+save_steps: 100
+max_ckpt_num: 50
+en_debug: true
+enable_wandb: true
+
+data_root:
+  - ${PHYSFORCE_DATA_ROOT}/train/stage1/GoalForce/balls_6k
+  - ${PHYSFORCE_DATA_ROOT}/train/stage1/GoalForce/dominos_3k
+  - ${PHYSFORCE_DATA_ROOT}/train/stage1/GoalForce/plants_3k
+  - ${PHYSFORCE_DATA_ROOT}/train/stage1/force-prompting/wind_force_15359_full
+  - ${PHYSFORCE_DATA_ROOT}/train/stage1/force-prompting/wisa_similar_3000
+dataset_repeat: 10
+dataset_num_workers: 4
+random_start: false
+shuffle: true
+video_len_prob: {"49": 0.7, "81": 0.3}
+video_res_prob: {832x480: 1.0}
+video_fps_downsample_prob: {"1": 1.0}
+force_control_length_prob: {"81": 1.0}
+multi_view_prob: 0
+long_prompt_prob: 0
+no_image_prob: 0.05
+no_prompt_prob: 0.05
+no_control_prob: 0.1
+
+model_paths:
+  - ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/diffusion_pytorch_model.safetensors
+  - ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/models_t5_umt5-xxl-enc-bf16.pth
+  - ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/Wan2.2_VAE.pth
+tokenizer_path: ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/google/umt5-xxl
+main_dit_resume_path: ${PHYSFORCE_INIT_DIT}
+resume_from_path: null
+lora_checkpoint: null
+rgba_control_adapter_resume_path: null
+force_attr_resume_path: null
+
+task: sft
+finetune_mode: lora
+trainable_models: null
+lora_base_model: dit
+lora_target_modules: self_attn.q,self_attn.k,self_attn.v,self_attn.o,ffn.0,ffn.2
+lora_rank: 64
+learning_rate: 1.0e-4
+weight_decay: 0.01
+optimizer: AdamW
+lr_scheduler: cosine
+warmup_steps: 100
+gradient_accumulation_steps: 4
+ddp_timeout_seconds: 7200
+use_ema: false
+use_gradient_checkpointing: true
+use_gradient_checkpointing_offload: false
+
+enable_rgba_control: true
+rgba_control_hidden_dim: 32
+rgba_control_latent_channels: 48
+rgba_control_input_channels: 4
+enable_force_attr: true
+force_attr_k: 1
+force_attr_lambda: 0.02
+force_attr_loss_type: l1
+force_attr_hidden_dim: 64
+force_attr_in_channels: 48
+force_attr_detach_main: false
+force_attr_use_force_condition: true
+force_attr_direction_lambda: 0.0
+force_attr_binary_lambda: 0.0
+force_attr_top_quantile: 0.8
+force_attr_mask_threshold: 0.5
+force_attr_vis_threshold: 0.5
+enable_direct_delta_loss: false
+enable_wan_move: false
+
+enable_force_attr_eval_on_save: true
+enable_force_attr_infer_on_save: false
+enable_periodic_eval: false
+enable_periodic_infer: false
+enable_sync_valset_infer: false
+sync_val_every: -1
+extra_inputs: control_video,reference_image
+remove_prefix_in_ckpt: pipe.dit.

@@ -1,0 +1,164 @@
+output_path: ${PHYSFORCE_OUTPUT_ROOT}/stage2/run-yyyymmddtime
+seed: 42
+mixed_precision: bf16
+allow_tf32: true
+ddp_timeout_seconds: 7200
+max_train_steps: 55
+num_epochs: 100000
+save_steps: 5
+learning_rate: 5.0e-5
+weight_decay: 1.0e-4
+adam_betas: [0.9, 0.999]
+adam_epsilon: 1.0e-8
+max_grad_norm: 1.0
+lr_scheduler: constant
+warmup_steps: 0
+resume_from_checkpoint: null
+wandb:
+  enabled: true
+  mode: online
+  project: PhysForce-PARL
+  name: PhysForce-Stage2-PARL-PAN-yyyymmddtime
+  entity: null
+  tags: [PhysForce, PARL, PAN, Wan2.2-5B, DiffusionNFT, WISA100]
+
+data_root:
+  - ${PHYSFORCE_DATA_ROOT}/train/stage2/force-prompting/wisa80k_reward_screen_prefilter100
+dataset_repeat: 10
+dataset_num_workers: 4
+random_start: false
+shuffle: true
+video_len_prob: {"49": 1.0}
+video_res_prob: {832x480: 1.0}
+video_fps_downsample_prob: {"1": 1.0}
+force_control_length_prob: {"49": 1.0}
+extend_force_control_to_end: false
+multi_view_prob: 0
+long_prompt_prob: 0
+no_image_prob: 0
+no_prompt_prob: 0
+no_control_prob: 0
+
+model_paths:
+  - ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/diffusion_pytorch_model.safetensors
+  - ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/models_t5_umt5-xxl-enc-bf16.pth
+  - ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/Wan2.2_VAE.pth
+tokenizer_path: ${PHYSFORCE_MODEL_ROOT}/Wan2.2-Fun-5B-Control/google/umt5-xxl
+resume_from_path: null
+main_dit_resume_path: ${PHYSFORCE_INIT_DIT}
+finetune_mode: lora
+lora_base_model: dit
+lora_target_modules: self_attn.q,self_attn.k,self_attn.v,self_attn.o,ffn.0,ffn.2
+lora_rank: 64
+lora_checkpoint: ${PHYSFORCE_SFT_LORA}
+enable_rgba_control: true
+rgba_control_hidden_dim: 32
+rgba_control_latent_channels: 48
+rgba_control_input_channels: 4
+rgba_control_adapter_resume_path: ${PHYSFORCE_SFT_ADAPTER}
+extra_inputs: control_video,reference_image
+use_gradient_checkpointing: true
+use_gradient_checkpointing_offload: false
+
+nft:
+  reward_backend: wmreward_remote
+  wmreward_server_urls: [http://127.0.0.1:18200, http://127.0.0.1:18201]
+  wmreward_server_timeout: 1200
+  vjepa_window_size: 16
+  vjepa_context_frames: 8
+  vjepa_future_frames: 8
+  vjepa_stride: 8
+  save_rollout_videos: false
+  rollout_video_fps: 10
+  visualize_vjepa_features: false
+  vjepa_visualization_fps: 4
+  rollout_artifact_dir: null
+
+  use_region_reweight: true
+  region_reweight_probability: 0.5
+  region_mask_source: force_attribution
+  region_motion_top_fraction: 0.2
+  region_attribution_threshold: 0.5
+  region_weight_power: 1.0
+  region_reward_metric: negative_l1
+  force_attr_checkpoint: ${PHYSFORCE_PAN_HEAD}
+  force_attr_k: 1
+  vjepa_motion_threshold: 0.02
+  vjepa_motion_scale: 0.10
+  self_predictor_reward_weight: 1.0
+  gt_encoder_reward_weight: 0.0
+  vbench_only: false
+  apply_quality_gate: false
+  vbench_temporal_reward_weight: 0.0
+  vbench_visual_reward_weight: 0.0
+  vbench_consistency_reward_weight: 0.0
+  vbench_dynamic_reward_weight: 0.0
+  physforce_vlm_quality_reward_weight: 0.0
+  motion_smoothness_mix: 0.08
+  temporal_flickering_mix: 0.07
+  aesthetic_quality_mix: 0.0
+  imaging_quality_mix: 1.0
+  background_consistency_mix: 0.05
+  subject_consistency_mix: 0.05
+  dynamic_soft_temperature: 0.25
+
+  constraint_mode: eligibility_filter
+  dynamic_gate_probability: 0.1
+  constraint_metric: dynamic_motion_ratio
+  constraint_threshold: 0.6
+  constraint_upper_threshold: 1.5
+  constraint_metric_center_mode: per_case_base
+  constraint_metric_center: 1.0
+  constraint_case_center_cache: ${PHYSFORCE_CACHE_ROOT}/stage2_base_dynamic.json
+  constraint_case_center_num_inference_steps: 30
+  constraint_case_center_seed: 20260826
+  constraint_case_center_min: 0.02
+  constraint_scale: 1.0
+  constraint_motion_smoothness_floor: 0.0
+  constraint_temporal_flickering_floor: 0.96
+  constraint_imaging_quality_floor: 0.61
+  constraint_min_eligible: 2
+  eligibility_advantage_mode: rank
+  motion_smoothness_floor: 0.975
+  temporal_flickering_floor: 0.950
+  aesthetic_quality_floor: 0.380
+  imaging_quality_floor: 0.530
+  motion_smoothness_temperature: 0.005
+  temporal_flickering_temperature: 0.010
+  aesthetic_quality_temperature: 0.030
+  imaging_quality_temperature: 0.030
+
+  num_inference_steps: 30
+  cfg_scale: 5.0
+  sigma_shift: 5.0
+  negative_prompt: ""
+  use_input_video: false
+  anchor_first_frame_latent: false
+  tiled: true
+  tile_size: [30, 52]
+  tile_stride: [15, 26]
+  candidates_per_rank: 1
+  groups_per_iteration: 2
+  deterministic_rollout: true
+  lora_rank: 32
+  lora_alpha: 64.0
+  lora_dropout: 0.0
+  beta: 0.1
+  reference_beta: 1.0e-4
+  adv_clip_max: 5.0
+  adv_mode: all
+  global_advantage_std: false
+  adv_eps: 1.0e-4
+  timestep_fraction: 0.1
+  old_decay_type: 1
+  old_policy_ema_decay: null
+  kl_reference_reset_enabled: true
+  kl_reference_reset_threshold: 0.03
+  kl_reference_reset_min_interval: 3
+  kl_reference_reset_max_interval: 10
+  reward_clip_min: -5.0
+  reward_clip_max: 5.0
+  sanity_check_only: false
+
+post_update_eval:
+  enabled: false
