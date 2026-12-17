@@ -6,10 +6,21 @@
 
 ## <div align="center">🎈 **ICLR 2027** 🎈</div>
 
-[Xuancheng Xu](https://xuxuancheng0208.github.io/)<sup>1</sup> · [Xiaofeng Wang](https://jeffwang987.github.io/)<sup>2,3</sup> · Yue Ma<sup>3</sup> · [Zheng Zhu](https://www.zhengzhu.net/)<sup>2,†</sup> · [Bing-Kun Bao](https://www.scholat.com/bkbao.en)<sup>4,†</sup>
+<p align="center">
+  <a href="https://xuxuancheng0208.github.io/">Xuancheng Xu</a><sup>1</sup> ·
+  <a href="https://jeffwang987.github.io/">Xiaofeng Wang</a><sup>2,3</sup> ·
+  Yue Ma<sup>3</sup> ·
+  <a href="https://www.zhengzhu.net/">Zheng Zhu</a><sup>2,†</sup> ·
+  <a href="https://www.scholat.com/bkbao.en">Bing-Kun Bao</a><sup>4,†</sup>
+</p>
 
-<sup>1</sup>Nanjing University of Posts and Telecommunications · <sup>2</sup>GigaAI · <sup>3</sup>Tsinghua University · <sup>4</sup>Hefei University of Technology<br>
-<sup>†</sup> Corresponding authors
+<p align="center">
+  <sup>1</sup>Nanjing University of Posts and Telecommunications ·
+  <sup>2</sup>GigaAI ·
+  <sup>3</sup>Tsinghua University ·
+  <sup>4</sup>Hefei University of Technology<br>
+  <sup>†</sup> Corresponding authors
+</p>
 
 <p align="center">
   <a href="https://arxiv.org/abs/2611.27164"><img src="https://img.shields.io/badge/arXiv-2611.27164-B31B1B?logo=arxiv&amp;logoColor=white" alt="Paper on arXiv"></a>
