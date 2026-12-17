@@ -2,7 +2,7 @@
   <img src="assets/title.png" width="100%" alt="PhysForce">
 </p>
 
-# PhysForce: Physics-aware Force Control for Interactive Video World Model
+<h1 align="center">PhysForce: Physics-aware Force Control for Interactive Video World Model</h1>
 
 ## <div align="center">🎈 **ICLR 2027** 🎈</div>
 
