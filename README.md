@@ -7,22 +7,6 @@
 ## <div align="center">🎈 **ICLR 2027** 🎈</div>
 
 <p align="center">
-  <a href="https://xuxuancheng0208.github.io/">Xuancheng Xu</a><sup>1</sup> ·
-  <a href="https://jeffwang987.github.io/">Xiaofeng Wang</a><sup>2,3</sup> ·
-  Yue Ma<sup>3</sup> ·
-  <a href="https://www.zhengzhu.net/">Zheng Zhu</a><sup>2,†</sup> ·
-  <a href="https://www.scholat.com/bkbao.en">Bing-Kun Bao</a><sup>4,†</sup>
-</p>
-
-<p align="center">
-  <sup>1</sup>Nanjing University of Posts and Telecommunications ·
-  <sup>2</sup>GigaAI ·
-  <sup>3</sup>Tsinghua University ·
-  <sup>4</sup>Hefei University of Technology<br>
-  <sup>†</sup> Corresponding authors
-</p>
-
-<p align="center">
   <a href="https://arxiv.org/abs/2611.27164"><img src="https://img.shields.io/badge/arXiv-2611.27164-B31B1B?logo=arxiv&amp;logoColor=white" alt="Paper on arXiv"></a>
   <a href="https://xuxuancheng0208.github.io/PhysForce_page/"><img src="https://img.shields.io/badge/Project-Page-2563EB?logo=githubpages&amp;logoColor=white" alt="Project Page"></a>
   <a href="https://huggingface.co/XuanchengXu/PhysForce-ckpt"><img src="https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&amp;logoColor=FFD21E" alt="Weights on Hugging Face"></a>
