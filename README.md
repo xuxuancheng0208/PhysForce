@@ -7,9 +7,9 @@
 ## <div align="center">🎈 **ICLR 2027** 🎈</div>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/2611.27164"><img src="https://img.shields.io/badge/arXiv-2611.27164-B31B1B?logo=arxiv&amp;logoColor=white" alt="Paper on arXiv"></a>
-  <a href="https://xuxuancheng0208.github.io/PhysForce_page/"><img src="https://img.shields.io/badge/Project-Page-2563EB?logo=githubpages&amp;logoColor=white" alt="Project Page"></a>
-  <a href="https://huggingface.co/XuanchengXu/PhysForce-ckpt"><img src="https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&amp;logoColor=FFD21E" alt="Weights on Hugging Face"></a>
+  <a href="https://arxiv.org/abs/2611.27164"><img src="https://img.shields.io/badge/arXiv-2611.27164-B31B1B?logo=arxiv&amp;logoColor=white" height="25" alt="Paper on arXiv"></a>
+  <a href="https://xuxuancheng0208.github.io/PhysForce_page/"><img src="https://img.shields.io/badge/Project-Page-2563EB?logo=githubpages&amp;logoColor=white" height="25" alt="Project Page"></a>
+  <a href="https://huggingface.co/XuanchengXu/PhysForce-ckpt"><img src="https://img.shields.io/badge/Hugging%20Face-Weights-FFD21E?logo=huggingface&amp;logoColor=FFD21E" height="25" alt="Weights on Hugging Face"></a>
 </p>
 
 ## Abstract
