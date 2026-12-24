@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import asdict
 import hashlib
 import json
 import math
 import multiprocessing
 from pathlib import Path
-import sys
 import time
 
 from .aggregation import FORCE_KEYS, PHYSICS_KEYS, QUALITY_KEYS, write_report
@@ -56,19 +54,25 @@ def media_fingerprints(rows):
 
 
 def parse_args(kind):
-    parser = argparse.ArgumentParser(description=f"PhysForce {kind.upper()} benchmark evaluation.")
+    parser = argparse.ArgumentParser(description=f"PhysForce {kind.upper()} evaluation: one generated video per case.")
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--inference-root", type=Path, help="Canonical case_*/seed_*/gen/*.mp4 result tree")
-    source.add_argument("--manifest", type=Path, help="JSONL; relative paths are relative to this file")
+    source.add_argument("--video", type=Path, action="append", help="One generated video with its conditioning inputs")
+    source.add_argument("--inference-root", type=Path, help="Benchmark results with one generated MP4 per case")
+    source.add_argument("--manifest", type=Path, help="One JSONL row per case, with paths relative to the manifest")
     source.add_argument("--merge-results", nargs="+", type=Path, help="Merge complete shard output directories; do not recompute")
+    parser.add_argument("--control-npz", type=Path, help="Force control used to generate --video")
+    if kind == "ood":
+        parser.add_argument("--prompt", help="Text prompt used to generate --video")
+    else:
+        parser.add_argument("--gt-video", type=Path, help="Ground-truth video paired with --video")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--eval-root", type=Path, default=DEFAULT_EVAL)
     parser.add_argument("--point-dataset", type=Path)
     parser.add_argument("--wind-dataset", type=Path)
     parser.add_argument("--id-dataset", type=Path)
     parser.add_argument("--allow-partial", action="store_true", help="Explicitly allow incomplete benchmark case sets")
-    parser.add_argument("--seed", type=int, help="Use this one seed in every case; otherwise evaluate all available seeds")
-    parser.add_argument("--expected-seeds", type=int)
+    # Accept legacy commands that explicitly requested the single-video protocol.
+    parser.add_argument("--expected-seeds", type=int, choices=(1,), help=argparse.SUPPRESS)
     parser.add_argument("--limit-cases", type=int, help="Explicit small test run, not a full benchmark")
     parser.add_argument("--num-shards", type=int, default=1)
     parser.add_argument("--shard-index", type=int, default=0)
@@ -97,8 +101,18 @@ def parse_args(kind):
     args = parser.parse_args()
     if args.workers < 1 or args.num_shards < 1 or not 0 <= args.shard_index < args.num_shards:
         parser.error("workers/num-shards must be positive and 0 <= shard-index < num-shards")
-    if args.expected_seeds is not None and args.expected_seeds < 1:
-        parser.error("expected-seeds must be positive")
+    if args.video:
+        if len(args.video) != 1:
+            parser.error("provide exactly one --video")
+        args.video = args.video[0]
+        if (kind == "id" or args.metrics != "quality") and not args.control_npz:
+            parser.error("--video requires --control-npz for force metrics")
+        if kind == "id" and not args.gt_video:
+            parser.error("--video requires --gt-video for ID evaluation")
+        if kind == "ood" and args.metrics != "force" and not args.prompt:
+            parser.error("--video requires --prompt for quality metrics")
+    elif args.control_npz or getattr(args, "prompt", None) or getattr(args, "gt_video", None):
+        parser.error("single-video conditions require --video")
     if args.limit_cases is not None and args.limit_cases < 1:
         parser.error("limit-cases must be positive")
     return args
@@ -138,10 +152,14 @@ def merge_results(args, kind):
     first = configs[0]
     if first["shared"]["kind"] != kind or any(c["shared"] != first["shared"] for c in configs):
         raise ValueError("Shard input/configuration versions differ; refusing to merge")
-    expected = {r["candidate_id"] for r in read_jsonl(args.merge_results[0] / "all_candidates.jsonl")}
-    actual = [r["candidate_id"] for r in all_rows]
-    if len(actual) != len(set(actual)) or set(actual) != expected:
-        raise ValueError("Shard merge has missing or duplicate candidates")
+    expected = read_jsonl(args.merge_results[0] / "all_candidates.jsonl")
+    check_candidates(expected)
+    check_candidates(all_rows)
+    fields = ("candidate_id", "base_case_id", "case_index", "subset", "seed", "video_path")
+    expected_videos = {tuple(row[key] for key in fields) for row in expected}
+    actual_videos = {tuple(row[key] for key in fields) for row in all_rows}
+    if actual_videos != expected_videos:
+        raise ValueError("Shard results do not match the expected cases and videos")
     out = args.output_dir.expanduser().resolve()
     if any(out == p.expanduser().resolve() for p in args.merge_results):
         raise ValueError("Merge output must differ from every input shard directory")
@@ -160,31 +178,36 @@ def main(kind):
     need_force = kind == "id" or args.metrics != "quality"
     need_quality = kind == "ood" and args.metrics != "force"
     keys = tuple(FORCE_KEYS if need_force else ()) + tuple(PHYSICS_KEYS if kind == "id" else QUALITY_KEYS if need_quality else ())
-    if args.manifest:
+    if args.video:
+        row = {"case_id": args.video.stem, "video_path": args.video, "control_npz": args.control_npz}
+        if kind == "id":
+            row["gt_path"] = args.gt_video
+        else:
+            row["prompt"] = args.prompt
+        records = normalize([row], Path.cwd(), kind, need_force, need_quality)
+    elif args.manifest:
         raw = read_jsonl(args.manifest)
-        if args.seed is not None:
-            raw = [row for row in raw if int(row.get("seed", 0)) == args.seed]
+        # Only the evaluator's verified resume cache may supply previously computed scores.
+        for row in raw:
+            for field in (*FORCE_KEYS, *PHYSICS_KEYS, *QUALITY_KEYS, "metrics"):
+                row.pop(field, None)
         records = normalize(raw, args.manifest.expanduser().resolve().parent, kind, need_force, need_quality)
     else:
         raw = discover(kind, args.inference_root, args.eval_root, args.point_dataset, args.wind_dataset,
-                       args.id_dataset, args.allow_partial, args.seed)
+                       args.id_dataset, args.allow_partial)
         records = normalize(raw, Path("/"), kind, need_force, need_quality)
-    check_candidates(records, args.expected_seeds)
-    cases = sorted({row["base_case_id"] for row in records})
     if args.limit_cases:
-        cases = cases[:args.limit_cases]
-        records = [row for row in records if row["base_case_id"] in set(cases)]
-    if args.num_shards > len(cases):
+        records = records[:args.limit_cases]
+    if args.num_shards > len(records):
         raise ValueError("num-shards exceeds the number of cases; empty shards are not supported")
-    selected_cases = set(cases[args.shard_index::args.num_shards])
-    selected = [row for row in records if row["base_case_id"] in selected_cases]
+    selected = records[args.shard_index::args.num_shards]
     out = args.output_dir.expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)
     if args.prepare_only:
         save_rows(out / "all_candidates.jsonl", records)
         save_rows(out / "prepared_manifest.jsonl", selected)
-        info = {"kind": kind, "full_cases": len(cases), "shard_cases": len(selected_cases),
-                "candidates": len(selected), "seeds_per_case": check_candidates(selected)[1],
+        info = {"kind": kind, "full_cases": len(records), "shard_cases": len(selected),
+                "candidates": len(selected), "seeds_per_case": 1,
                 "metric_keys": keys, "models_loaded": False}
         save_json(out / "preparation.json", info)
         print(json.dumps(jsonable(info), indent=2), flush=True)
@@ -263,10 +286,10 @@ def main(kind):
         final = evaluate_quality(quality_inputs, quality_config, progress=progress)
         save_rows(quality_path, final)
         results = {r["candidate_id"]: r for r in final}
-    final = sorted(results.values(), key=lambda r: (r["base_case_id"], r["seed"]))
+    final = sorted(results.values(), key=lambda r: r["base_case_id"])
     if len(final) != len(selected) or not all(complete(row, keys) for row in final):
         raise ValueError("Incomplete or nonfinite metric results; no completion marker will be written")
     write_report(out, final, kind, keys)
     save_json(out / "RUN_COMPLETE.json", {"status": "complete", "kind": kind,
-              "cases": len(selected_cases), "candidates": len(final), "input_signature": json_hash(identity)})
+              "cases": len(selected), "candidates": len(final), "input_signature": json_hash(identity)})
     print(f"Completed {len(final)} candidates -> {out / 'summary.md'}", flush=True)

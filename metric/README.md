@@ -18,13 +18,38 @@ python -m pip install -r metric/requirements.txt
 python scripts/prepare_metric_assets.py
 ```
 
+### Evaluate one generated video
+
+Pass the generated video and the conditions used to produce it. For OOD, supply the force control and prompt:
+
+```bash
+python metric/evaluate_ood.py \
+  --video outputs/result.mp4 --control-npz outputs/force.rgba.npz \
+  --prompt "A ball rolls to the right across a table." \
+  --output-dir outputs/ood_metrics
+```
+
+Use `--metrics force` to evaluate force alignment with just the video and control, or `--metrics quality` to evaluate video quality with just the video and prompt.
+
+For GT80 ID, supply the force control and the matching ground-truth clip:
+
+```bash
+python metric/evaluate_id.py \
+  --video generated.mp4 --control-npz force.rgba.npz --gt-video reference.mp4 \
+  --output-dir outputs/id_metrics
+```
+
+### Evaluate a benchmark
+
+Each case must have exactly one generated video. The evaluator rejects duplicate cases, multiple seed directories, and multiple MP4 files in a case's `gen/` directory before scoring. It computes every metric for a case from the same generated video, then averages cases with equal weight.
+
 Run OOD evaluation:
 
 ```bash
 python metric/evaluate_ood.py \
   --inference-root /path/to/ood_results \
   --output-dir /path/to/ood_metrics \
-  --device cuda:0 --workers 16 --expected-seeds 1
+  --device cuda:0 --workers 16
 ```
 
 Run ID evaluation:
@@ -33,19 +58,21 @@ Run ID evaluation:
 python metric/evaluate_id.py \
   --inference-root /path/to/id_results \
   --output-dir /path/to/id_metrics \
-  --workers 16 --expected-seeds 1
+  --workers 16
 ```
 
 Dataset root defaults to `${PHYSFORCE_EVAL_ROOT:-data/PhysForce_dataset/eval}` and can be overridden with `--eval-root` or `--point-dataset`, `--wind-dataset`, and `--id-dataset`.
 
-Expected generated-video layout:
+Example layout for batch inference:
 
 ```text
 OOD_ROOT/{force_prompting_point,force_prompting_wind}/case_00000/seed_0000000007/gen/ep.mp4
 ID_ROOT/cases/case_00000/seed_0000000007/gen/ep.mp4
 ```
 
-For OOD, run inference separately for the point and wind splits and pass `OOD_ROOT/force_prompting_point` or `OOD_ROOT/force_prompting_wind` as `--output-dir`. For ID, pass `ID_ROOT/cases`.
+Each case can also use `case_00000/gen/ep.mp4` directly. For OOD, run inference separately for the point and wind splits and pass `OOD_ROOT/force_prompting_point` or `OOD_ROOT/force_prompting_wind` as `--output-dir`. For ID, pass `ID_ROOT/cases`.
+
+For custom inputs, use `--manifest samples.jsonl` with one row per case. Each row needs a unique `case_id`, one `video_path`, and the corresponding conditions (`control_npz` and `prompt` for full OOD, `control_npz` and `gt_path` for ID). Relative paths resolve from the manifest directory. An optional `seed` records how the video was generated.
 
 GT80 evaluation requires exactly 81 generated frames at 24 FPS. The evaluator uses the first 81 frames of each 24 FPS ground-truth clip and rejects shorter ground truth or mismatched frame rates.
 
