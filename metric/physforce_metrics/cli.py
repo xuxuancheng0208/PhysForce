@@ -71,7 +71,6 @@ def parse_args(kind):
     parser.add_argument("--wind-dataset", type=Path)
     parser.add_argument("--id-dataset", type=Path)
     parser.add_argument("--allow-partial", action="store_true", help="Explicitly allow incomplete benchmark case sets")
-    # Accept legacy commands that explicitly requested the single-video protocol.
     parser.add_argument("--expected-seeds", type=int, choices=(1,), help=argparse.SUPPRESS)
     parser.add_argument("--limit-cases", type=int, help="Explicit small test run, not a full benchmark")
     parser.add_argument("--num-shards", type=int, default=1)
@@ -187,7 +186,6 @@ def main(kind):
         records = normalize([row], Path.cwd(), kind, need_force, need_quality)
     elif args.manifest:
         raw = read_jsonl(args.manifest)
-        # Only the evaluator's verified resume cache may supply previously computed scores.
         for row in raw:
             for field in (*FORCE_KEYS, *PHYSICS_KEYS, *QUALITY_KEYS, "metrics"):
                 row.pop(field, None)

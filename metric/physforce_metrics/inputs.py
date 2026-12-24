@@ -45,7 +45,6 @@ def prompt_from_row(row):
 
 
 def case_key(value):
-    # Older manifests sometimes append the generation seed to the case name.
     case = re.sub(r"_seed[_-]-?\d+$", "", str(value).strip(), flags=re.IGNORECASE)
     if not case:
         raise ValueError("A nonempty case ID is required")
